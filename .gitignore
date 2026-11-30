@@ -24,3 +24,7 @@ pnpm-debug.log*
 
 # astro cache
 .astro/
+
+# synced catalog artifacts (generated at build time from Google Sheets)
+src/data/vestidos.synced.json
+public/img/vestidos/synced/

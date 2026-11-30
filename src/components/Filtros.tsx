@@ -69,14 +69,23 @@ export default function Filtros(props: Props) {
     const empty = document.querySelector<HTMLElement>('[data-catalogo-empty]');
     if (empty) empty.style.display = visible === 0 ? 'flex' : 'none';
 
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(window.location.search);
+    const hadFilterParams =
+      params.has('cor') || params.has('ocasiao') || params.has('tamanho') || params.has('q');
+
+    params.delete('cor');
+    params.delete('ocasiao');
+    params.delete('tamanho');
+    params.delete('q');
+
     if (cor()) params.set('cor', cor()!);
     if (ocasiao()) params.set('ocasiao', ocasiao()!);
     if (tamanho()) params.set('tamanho', tamanho()!);
     if (q) params.set('q', q);
+
     const hasFilters = Boolean(cor() || ocasiao() || tamanho() || q);
     if (hasFilters) {
-      const url = `?${params.toString()}#catalogo`;
+      const url = `${window.location.pathname}?${params.toString()}#catalogo`;
       window.history.replaceState(null, '', url);
       clearTimeout(searchTrackTimer);
       searchTrackTimer = setTimeout(() => {
@@ -88,8 +97,10 @@ export default function Filtros(props: Props) {
           resultsCount: visible,
         });
       }, 650);
-    } else if (window.location.search) {
-      window.history.replaceState(null, '', window.location.pathname + '#catalogo');
+    } else if (hadFilterParams) {
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}#catalogo`;
+      window.history.replaceState(null, '', nextUrl);
     }
   };
 

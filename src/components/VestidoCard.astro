@@ -1,11 +1,11 @@
 ---
 import type { Vestido } from '~/data/vestidos';
-import { CORES, OCASIOES } from '~/data/vestidos';
+import { getCorInfo, OCASIOES } from '~/data/vestidos';
 import { asset } from '~/utils/asset';
 
 type Props = { vestido: Vestido; index?: number };
 const { vestido, index = 0 } = Astro.props;
-const cor = CORES[vestido.cor];
+const cor = getCorInfo(vestido.cor);
 ---
 
 <a

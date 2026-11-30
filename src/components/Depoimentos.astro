@@ -1,29 +1,7 @@
 ---
 import Ornament from './Ornament.astro';
-
-const depoimentos = [
-  {
-    nome: 'Amanda R.',
-    inicial: 'A',
-    ocasiao: 'Madrinha de casamento',
-    texto: 'Experiência incrível! A Rosa Charmosa me vestiu de um jeito que eu nem me reconheci — recebi elogios o dia inteiro. O atendimento é um carinho só.',
-    nota: 5,
-  },
-  {
-    nome: 'Beatriz S.',
-    inicial: 'B',
-    ocasiao: 'Formatura',
-    texto: 'Fiquei em dúvida entre três vestidos e as meninas me ajudaram com paciência infinita. O ajuste ficou perfeito, parecia feito pra mim.',
-    nota: 5,
-  },
-  {
-    nome: 'Carolina M.',
-    inicial: 'C',
-    ocasiao: 'Mãe dos noivos',
-    texto: 'Primeira vez alugando e amei. Preço justo, peças impecáveis e a tranquilidade de não precisar lavar depois. Já virei cliente.',
-    nota: 5,
-  },
-];
+import { depoimentos } from '~/data/depoimentos';
+import { asset } from '~/utils/asset';
 ---
 
 <div class="section-divider">
@@ -38,9 +16,16 @@ const depoimentos = [
       <p class="editorial-eyebrow" data-reveal>Charmosas que já viveram isso</p>
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 class="font-serif text-4xl leading-[1.05] text-ink sm:text-5xl" data-reveal>
-          Prova social de quem já <span class="italic text-burgundy">viveu o momento</span>
+          Quem já vestiu, <span class="italic text-burgundy">recomenda</span>
         </h2>
-        <p class="text-xs text-ink/45 italic" data-reveal>Depoimentos ilustrativos · substituir pelos reais na v1</p>
+        <a
+          href={asset('/avaliar')}
+          class="group inline-flex items-center gap-1.5 text-xs font-normal uppercase tracking-[0.14em] text-burgundy transition-colors hover:text-burgundy-deep"
+          data-reveal
+        >
+          <span>Já alugou com a gente? Avalie no Google</span>
+          <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+        </a>
       </div>
     </header>
 
