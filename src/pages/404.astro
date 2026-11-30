@@ -1,0 +1,48 @@
+---
+import Base from '~/layouts/Base.astro';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import BotoesFlutuantes from '~/components/BotoesFlutuantes.astro';
+import { whatsappLinkFor } from '~/data/vestidos';
+import { asset } from '~/utils/asset';
+---
+
+<Base
+  title="Página não encontrada | Rosa Charmosa Goiânia"
+  description="O vestido ou página que você procurou não foi encontrado. Explore nosso catálogo completo ou agende sua prova no WhatsApp."
+  path="/404"
+  noindex={true}
+>
+  <Header />
+  <main class="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-4 pb-20 pt-32 text-center sm:px-6">
+    <p class="editorial-eyebrow">Página não encontrada</p>
+    <h1 class="mt-4 font-serif text-4xl font-light leading-tight text-ink sm:text-6xl">
+      Essa peça pode já ter <span class="italic text-burgundy">saído do ar</span>
+    </h1>
+    <p class="mt-4 max-w-lg text-sm font-light leading-relaxed text-ink/70 sm:text-base">
+      Nosso acervo está sempre se renovando com novidades no Setor Campinas. Volte para o catálogo para explorar os vestidos disponíveis ou fale com a gente no WhatsApp.
+    </p>
+
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <a
+        href={asset('/#catalogo')}
+        class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-burgundy-deep px-7 py-3 text-sm font-normal text-cream transition-transform hover:brightness-110 active:scale-[0.98]"
+      >
+        <span>Explorar catálogo</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a
+        href={whatsappLinkFor()}
+        target="_blank"
+        rel="noopener"
+        data-track="whatsapp"
+        data-track-source="page_404"
+        class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#25D366] to-[#128C7E] px-7 py-3 text-sm font-medium text-white shadow-[0_10px_26px_-8px_rgba(37,211,102,0.45)] transition-transform hover:brightness-105 active:scale-[0.98]"
+      >
+        <span>Falar no WhatsApp</span>
+      </a>
+    </div>
+  </main>
+  <Footer />
+  <BotoesFlutuantes />
+</Base>

@@ -1,0 +1,77 @@
+---
+import Base from '~/layouts/Base.astro';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import { CONTATO, whatsappLinkFor } from '~/data/vestidos';
+import { asset } from '~/utils/asset';
+
+const feedbackWhatsApp = whatsappLinkFor(
+  undefined,
+  'Oi, Rosa Charmosa! Quero compartilhar um feedback sobre o meu atendimento.'
+);
+---
+
+<Base
+  title="Avalie sua experiência | Rosa Charmosa Goiânia"
+  description="Conta pra gente como foi viver o seu grande dia com a Rosa Charmosa. Sua avaliação no Google ajuda outras Charmosas a encontrarem o vestido ideal."
+  path="/avaliar"
+  noindex={true}
+>
+  <Header />
+  <main class="mx-auto flex min-h-[75vh] max-w-2xl flex-col items-center justify-center px-4 pb-20 pt-32 text-center sm:px-6">
+    <div class="w-full rounded-3xl border border-gold/30 bg-white/70 p-8 shadow-[var(--shadow-card)] backdrop-blur sm:p-12">
+      <div class="mx-auto inline-flex items-center gap-1 rounded-full bg-cream-warm/80 px-4 py-1.5 text-gold" aria-label="5 estrelas">
+        {
+          Array.from({ length: 5 }).map(() => (
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.5l2.9 6 6.6.6-5 4.5 1.5 6.4L12 16.8 5.9 20l1.5-6.4-5-4.5 6.6-.6L12 2.5z" />
+            </svg>
+          ))
+        }
+      </div>
+
+      <h1 class="mt-6 font-serif text-4xl font-light leading-tight text-ink sm:text-5xl">
+        Obrigado por brilhar com a <span class="italic text-burgundy">Rosa Charmosa</span>
+      </h1>
+
+      <p class="mx-auto mt-4 max-w-md text-sm font-light leading-relaxed text-ink/75 sm:text-base">
+        Foi um carinho imenso fazer parte do seu momento especial. Se você amou o atendimento e o vestido, leva menos de 1 minuto deixar uma avaliação no Google — isso ajuda muito outras mulheres de Goiânia a nos encontrarem.
+      </p>
+
+      <div class="mt-8 flex flex-col items-center gap-3">
+        <a
+          href={CONTATO.googleReviewUrl}
+          target="_blank"
+          rel="noopener"
+          data-track="review"
+          data-track-source="avaliar_page"
+          class="inline-flex min-h-[52px] w-full max-w-sm items-center justify-center gap-2.5 rounded-full bg-burgundy-deep px-7 py-3.5 text-sm font-medium tracking-[0.02em] text-cream shadow-[0_14px_30px_-10px_rgba(63,26,32,0.5)] transition-all hover:brightness-110 active:scale-[0.98] sm:text-base"
+        >
+          <svg class="h-4 w-4 text-gold-light" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5l2.9 6 6.6.6-5 4.5 1.5 6.4L12 16.8 5.9 20l1.5-6.4-5-4.5 6.6-.6L12 2.5z" />
+          </svg>
+          <span>Avaliar no Google agora</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a
+          href={feedbackWhatsApp}
+          target="_blank"
+          rel="noopener"
+          data-track="whatsapp"
+          data-track-source="avaliar_feedback"
+          class="mt-2 text-xs font-light text-ink/60 underline underline-offset-4 transition-colors hover:text-burgundy"
+        >
+          Tem alguma sugestão de melhoria? Fale direto com a equipe no WhatsApp
+        </a>
+      </div>
+
+      <div class="mt-8 border-t border-ink/8 pt-6 text-xs text-ink/55">
+        <a href={asset('/')} class="transition-colors hover:text-burgundy">
+          ← Voltar para o catálogo da Rosa Charmosa
+        </a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>

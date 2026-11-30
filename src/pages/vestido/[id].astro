@@ -4,7 +4,7 @@ import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
 import BotoesFlutuantes from '~/components/BotoesFlutuantes.astro';
 import Galeria from '~/components/Galeria';
-import { vestidos, CORES, OCASIOES, MODELAGENS, whatsappLinkFor } from '~/data/vestidos';
+import { vestidos, getCorInfo, OCASIOES, MODELAGENS, whatsappLinkFor } from '~/data/vestidos';
 import { asset } from '~/utils/asset';
 
 export function getStaticPaths() {
@@ -12,7 +12,7 @@ export function getStaticPaths() {
 }
 
 const { vestido } = Astro.props;
-const cor = CORES[vestido.cor];
+const cor = getCorInfo(vestido.cor);
 const modelagem = MODELAGENS[vestido.modelagem];
 
 const relacionados = vestidos
@@ -25,7 +25,7 @@ const altBase = `Vestido ${cor.label} ${modelagem} ${vestido.nome} — Rosa Char
 const title = `${vestido.nome} — ${cor.label} · ${modelagem} | Rosa Charmosa Goiânia`;
 const description = `${vestido.descricao} Aluguel em Goiânia (Setor Campinas) — agende sua prova pelo WhatsApp.`;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://rosacharmosa.com.br';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://rosacharmosavestidos.com.br';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const dressUrl = `${siteUrl}${basePath}/vestido/${vestido.id}`;
 const isRasterImage = !vestido.imagens[0].endsWith('.svg');
@@ -180,7 +180,7 @@ const jsonLdBreadcrumb = {
           </h2>
           <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
             {relacionados.map((v) => {
-              const vc = CORES[v.cor];
+              const vc = getCorInfo(v.cor);
               return (
                 <li>
                   <a href={asset(`/vestido/${v.id}`)} class="relacionado-card group block overflow-hidden rounded-xl bg-white/50 shadow-[var(--shadow-card)]">

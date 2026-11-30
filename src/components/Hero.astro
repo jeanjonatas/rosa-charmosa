@@ -1,33 +1,21 @@
 ---
-import { CONTATO, whatsappLinkFor } from '~/data/vestidos';
+import { CONTATO, getCorInfo, vestidos, whatsappLinkFor } from '~/data/vestidos';
 import { asset } from '~/utils/asset';
 
 const whatsappLink = whatsappLinkFor();
 
-// Curated 3-photo highlight mosaic — 3 full-dress editorial portraits (zero awkward face cropping).
-const mosaic = [
-  {
-    src: '/img/vestidos/real-azul-royal-01-900.webp',
-    alt: 'Vestido Azul Royal Princesa — Rosa Charmosa',
-    label: 'Azul Royal',
-    href: '/vestido/ref-001-azul-royal-princesa',
-    position: 'center 12%',
-  },
-  {
-    src: '/img/vestidos/real-serenity-01-frente-900.webp',
-    alt: 'Vestido Serenity Floral — Rosa Charmosa',
-    label: 'Serenity Floral',
-    href: '/vestido/ref-002-serenity-floral',
-    position: 'center 10%',
-  },
-  {
-    src: '/img/vestidos/real-champagne-01-900.webp',
-    alt: 'Vestido Champagne Franjas — Rosa Charmosa',
-    label: 'Champagne',
-    href: '/vestido/ref-006-champagne-franjas',
-    position: 'center 14%',
-  },
-];
+const positions = ['center 12%', 'center 10%', 'center 14%'];
+const rasterDresses = vestidos.filter((v) => v.imagens[0] && !v.imagens[0].endsWith('.svg'));
+const mosaicSource = (rasterDresses.length >= 3 ? rasterDresses : vestidos).slice(0, 3);
+
+// Curated 3-photo highlight mosaic — automatically reflects the active catalog
+const mosaic = mosaicSource.map((v, i) => ({
+  src: v.imagens[0],
+  alt: `Vestido ${v.nome} (${getCorInfo(v.cor).label}) — Rosa Charmosa`,
+  label: v.nome,
+  href: `/vestido/${v.id}`,
+  position: positions[i] ?? 'center 12%',
+}));
 
 const destaques = [
   {

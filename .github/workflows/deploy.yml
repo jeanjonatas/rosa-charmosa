@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [sync-catalog]
+  schedule:
+    # Sincronização automática 2x por dia (07h e 17h horário de Brasília / UTC-3)
+    - cron: '0 10,20 * * *'
 
 permissions:
   contents: read
@@ -34,9 +39,15 @@ jobs:
         run: npm run build
         env:
           GITHUB_ACTIONS: 'true'
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          PUBLIC_BASE_PATH: ${{ vars.PUBLIC_BASE_PATH }}
+          CATALOG_SHEETS_CSV_URL: ${{ vars.CATALOG_SHEETS_CSV_URL }}
+          PUBLIC_GOOGLE_REVIEW_URL: ${{ vars.PUBLIC_GOOGLE_REVIEW_URL }}
           PUBLIC_META_PIXEL_ID: ${{ vars.PUBLIC_META_PIXEL_ID }}
           PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
           PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}
+          PUBLIC_GOOGLE_ADS_ID: ${{ vars.PUBLIC_GOOGLE_ADS_ID }}
+          PUBLIC_GOOGLE_ADS_WA_LABEL: ${{ vars.PUBLIC_GOOGLE_ADS_WA_LABEL }}
           PUBLIC_META_DOMAIN_VERIFICATION: ${{ vars.PUBLIC_META_DOMAIN_VERIFICATION }}
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
 

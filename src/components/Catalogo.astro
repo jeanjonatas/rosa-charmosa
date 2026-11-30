@@ -1,15 +1,15 @@
 ---
-import { vestidos, CORES, OCASIOES, TAMANHOS } from '~/data/vestidos';
+import { vestidos, ALL_CORES, OCASIOES, TAMANHOS } from '~/data/vestidos';
 import VestidoCard from './VestidoCard.astro';
 import Filtros from './Filtros';
 import Ornament from './Ornament.astro';
 
-const cores = Object.entries(CORES).map(([key, v]) => ({ key, label: v.label, hex: v.hex }));
+const cores = Object.entries(ALL_CORES).map(([key, v]) => ({ key, label: v.label, hex: v.hex }));
 const ocasioesList = Object.entries(OCASIOES).map(([key, label]) => ({ key, label }));
 const tamanhosList = [...TAMANHOS];
 
 const usedCorKeys = new Set(vestidos.map((v) => v.cor));
-const filteredCores = cores.filter((c) => usedCorKeys.has(c.key as never));
+const filteredCores = cores.filter((c) => usedCorKeys.has(c.key));
 ---
 
 <div class="section-divider my-2">

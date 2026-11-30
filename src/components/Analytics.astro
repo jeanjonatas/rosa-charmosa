@@ -15,6 +15,9 @@ const { dress } = Astro.props;
 const metaPixelId = (import.meta.env.PUBLIC_META_PIXEL_ID ?? '').trim();
 const ga4Id = (import.meta.env.PUBLIC_GA4_ID ?? '').trim();
 const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
+const googleAdsId = (import.meta.env.PUBLIC_GOOGLE_ADS_ID ?? '').trim();
+const googleAdsWaLabel = (import.meta.env.PUBLIC_GOOGLE_ADS_WA_LABEL ?? '').trim();
+const gtagPrimaryId = ga4Id || googleAdsId;
 ---
 
 {/* Initialize dataLayer early so GTM / analytics events never drop */}
@@ -22,7 +25,7 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
   window.dataLayer = window.dataLayer || [];
 </script>
 
-{/* Google Tag Manager (optional) */}
+{/* Google Tag Manager (optional — prefer GTM OR direct tags to avoid duplicate events) */}
 {
   gtmId && (
     <script is:inline define:vars={{ gtmId }}>
@@ -42,17 +45,22 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
 
 {/* Google Analytics 4 / Google Ads gtag.js (optional) */}
 {
-  ga4Id && (
+  gtagPrimaryId && (
     <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />
-      <script is:inline define:vars={{ ga4Id }}>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gtagPrimaryId}`} />
+      <script is:inline define:vars={{ ga4Id, googleAdsId }}>
         window.dataLayer = window.dataLayer || [];
         function gtag() {
           window.dataLayer.push(arguments);
         }
         window.gtag = window.gtag || gtag;
         gtag('js', new Date());
-        gtag('config', ga4Id, { anonymize_ip: true });
+        if (ga4Id) {
+          gtag('config', ga4Id, { anonymize_ip: true });
+        }
+        if (googleAdsId) {
+          gtag('config', googleAdsId);
+        }
       </script>
     </>
   )
@@ -84,9 +92,46 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
   )
 }
 
-{/* Delegated CTA conversion tracking + automatic ViewContent on dress detail pages */}
-<script is:inline define:vars={{ dress }}>
+{/* Attribution persistence (UTMs / GCLID / FBCLID) + delegated CTA conversion tracking */}
+<script is:inline define:vars={{ dress, googleAdsId, googleAdsWaLabel }}>
   (function () {
+    var ATTR_KEY = 'rc_attribution';
+    var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+
+    function readAttribution() {
+      try {
+        var raw = window.sessionStorage.getItem(ATTR_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function captureAttribution() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var incoming = {};
+        var hasIncoming = false;
+        for (var i = 0; i < ATTR_KEYS.length; i++) {
+          var k = ATTR_KEYS[i];
+          var val = params.get(k);
+          if (val) {
+            incoming[k] = val;
+            hasIncoming = true;
+          }
+        }
+        if (hasIncoming) {
+          incoming.landing_page = window.location.pathname;
+          var merged = Object.assign({}, readAttribution(), incoming);
+          window.sessionStorage.setItem(ATTR_KEY, JSON.stringify(merged));
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted browsing modes
+      }
+    }
+
+    captureAttribution();
+
     function pushDL(event, payload) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push(Object.assign({ event: event }, payload));
@@ -94,7 +139,7 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
 
     // Automatic ViewContent when opening a dress detail page
     if (dress && dress.code) {
-      var viewPayload = {
+      var viewPayload = Object.assign({}, readAttribution(), {
         content_type: 'product',
         content_ids: [dress.code],
         content_name: dress.name,
@@ -103,7 +148,7 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
         dress_name: dress.name,
         dress_color: dress.color,
         modelagem: dress.modelagem || '',
-      };
+      });
       pushDL('view_dress', viewPayload);
       if (typeof window.fbq === 'function') {
         window.fbq('track', 'ViewContent', {
@@ -133,12 +178,13 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
       if (!target) return;
       var kind = target.getAttribute('data-track');
       var source = target.getAttribute('data-track-source') || 'unknown';
+      var attribution = readAttribution();
 
       if (kind === 'whatsapp') {
         var code = target.getAttribute('data-dress-code') || '';
         var name = target.getAttribute('data-dress-name') || '';
         var color = target.getAttribute('data-dress-color') || '';
-        var waPayload = { source: source };
+        var waPayload = Object.assign({ source: source, page_path: window.location.pathname }, attribution);
         if (code) {
           waPayload.dress_code = code;
           waPayload.content_ids = [code];
@@ -158,9 +204,15 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
         }
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'generate_lead', Object.assign({ method: 'whatsapp' }, waPayload));
+          if (googleAdsId && googleAdsWaLabel) {
+            window.gtag('event', 'conversion', {
+              send_to: googleAdsId + '/' + googleAdsWaLabel,
+            });
+          }
         }
       } else if (kind === 'maps') {
-        pushDL('find_location', { source: source });
+        var mapsPayload = Object.assign({ source: source }, attribution);
+        pushDL('find_location', mapsPayload);
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'FindLocation', { source: source });
         }
@@ -168,12 +220,20 @@ const gtmId = (import.meta.env.PUBLIC_GTM_ID ?? '').trim();
           window.gtag('event', 'select_content', { content_type: 'maps_directions', item_id: source });
         }
       } else if (kind === 'instagram') {
-        pushDL('click_instagram', { source: source });
+        pushDL('click_instagram', Object.assign({ source: source }, attribution));
         if (typeof window.fbq === 'function') {
           window.fbq('trackCustom', 'ClickInstagram', { source: source });
         }
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'select_content', { content_type: 'instagram', item_id: source });
+        }
+      } else if (kind === 'review') {
+        pushDL('review_click', Object.assign({ source: source }, attribution));
+        if (typeof window.fbq === 'function') {
+          window.fbq('trackCustom', 'ClickGoogleReview', { source: source });
+        }
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'select_content', { content_type: 'google_review', item_id: source });
         }
       }
     });

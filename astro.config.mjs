@@ -3,14 +3,27 @@ import solid from '@astrojs/solid-js';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@tailwindcss/vite';
 
-// GitHub Pages serves this repo under /rosa-charmosa/.
-// Local dev runs at the root. CI sets GITHUB_ACTIONS=true automatically.
-const isGhPages = process.env.GITHUB_ACTIONS === 'true';
+// Portable domain & base path configuration:
+// - Production custom domain (Cloudflare Pages / Vercel / Netlify / custom DNS):
+//     set PUBLIC_SITE_URL=https://rosacharmosavestidos.com.br (runs at root '/')
+// - GitHub Pages preview (default when GITHUB_ACTIONS=true without PUBLIC_SITE_URL):
+//     runs at https://jeanjonatas.github.io/rosa-charmosa
+const customSiteUrl = process.env.PUBLIC_SITE_URL?.trim().replace(/\/$/, '');
+const customBasePath = process.env.PUBLIC_BASE_PATH?.trim();
+const isGhPagesPreview = process.env.GITHUB_ACTIONS === 'true' && !customSiteUrl;
+
+const site = customSiteUrl || (isGhPagesPreview ? 'https://jeanjonatas.github.io' : 'https://rosacharmosavestidos.com.br');
+const base = customBasePath || (isGhPagesPreview ? '/rosa-charmosa' : undefined);
 
 export default defineConfig({
-  site: isGhPages ? 'https://jeanjonatas.github.io' : 'https://rosacharmosa.com.br',
-  base: isGhPages ? '/rosa-charmosa' : undefined,
-  integrations: [solid(), sitemap()],
+  site,
+  base,
+  integrations: [
+    solid(),
+    sitemap({
+      filter: (page) => !page.endsWith('/avaliar/') && !page.endsWith('/avaliar') && !page.endsWith('/404/'),
+    }),
+  ],
   vite: {
     plugins: [tailwind()],
   },

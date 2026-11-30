@@ -14,6 +14,18 @@ export type DressTrackPayload = {
   modelagem?: string;
 };
 
+const ATTR_KEY = 'rc_attribution';
+
+export function getSessionAttribution(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(ATTR_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
 function pushDataLayer(event: string, payload: Record<string, unknown>) {
   if (typeof window === 'undefined') return;
   window.dataLayer = window.dataLayer || [];
@@ -23,6 +35,7 @@ function pushDataLayer(event: string, payload: Record<string, unknown>) {
 export function trackViewDress(dress: DressTrackPayload) {
   if (typeof window === 'undefined') return;
   const payload = {
+    ...getSessionAttribution(),
     content_type: 'product',
     content_ids: [dress.code],
     content_name: dress.name,
@@ -89,7 +102,9 @@ export function trackFilterSearch(params: {
 export function trackWhatsAppClick(source: string, dress?: Partial<DressTrackPayload>) {
   if (typeof window === 'undefined') return;
   const payload: Record<string, unknown> = {
+    ...getSessionAttribution(),
     source,
+    page_path: window.location.pathname,
     ...(dress?.code ? { dress_code: dress.code, content_ids: [dress.code] } : {}),
     ...(dress?.name ? { dress_name: dress.name, content_name: dress.name } : {}),
     ...(dress?.color ? { dress_color: dress.color, content_category: dress.color } : {}),
@@ -99,14 +114,13 @@ export function trackWhatsAppClick(source: string, dress?: Partial<DressTrackPay
   window.fbq?.('trackCustom', 'WhatsAppSchedule', payload);
   window.gtag?.('event', 'generate_lead', {
     method: 'whatsapp',
-    source,
     ...payload,
   });
 }
 
 export function trackMapsClick(source: string) {
   if (typeof window === 'undefined') return;
-  pushDataLayer('find_location', { source });
+  pushDataLayer('find_location', { ...getSessionAttribution(), source });
   window.fbq?.('track', 'FindLocation', { source });
   window.gtag?.('event', 'select_content', {
     content_type: 'maps_directions',
@@ -116,10 +130,20 @@ export function trackMapsClick(source: string) {
 
 export function trackInstagramClick(source: string) {
   if (typeof window === 'undefined') return;
-  pushDataLayer('click_instagram', { source });
+  pushDataLayer('click_instagram', { ...getSessionAttribution(), source });
   window.fbq?.('trackCustom', 'ClickInstagram', { source });
   window.gtag?.('event', 'select_content', {
     content_type: 'instagram',
+    item_id: source,
+  });
+}
+
+export function trackReviewClick(source: string) {
+  if (typeof window === 'undefined') return;
+  pushDataLayer('review_click', { ...getSessionAttribution(), source });
+  window.fbq?.('trackCustom', 'ClickGoogleReview', { source });
+  window.gtag?.('event', 'select_content', {
+    content_type: 'google_review',
     item_id: source,
   });
 }

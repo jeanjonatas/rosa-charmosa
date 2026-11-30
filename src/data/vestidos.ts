@@ -1,4 +1,10 @@
-export const CORES = {
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export type CorInfo = { label: string; hex: string };
+
+export const CORES: Record<string, CorInfo> = {
   'verde-esmeralda': { label: 'Verde Esmeralda', hex: '#2F6F55' },
   'fucsia': { label: 'Fúcsia', hex: '#D4425E' },
   'preto': { label: 'Preto', hex: '#1A1A1A' },
@@ -14,9 +20,9 @@ export const CORES = {
   'azul-serenity': { label: 'Azul Serenity', hex: '#A4B8DC' },
   'champagne': { label: 'Champagne', hex: '#D4B896' },
   'off-white': { label: 'Off-white', hex: '#EFE7DB' },
-} as const;
+};
 
-export type Cor = keyof typeof CORES;
+export type Cor = string;
 
 export const OCASIOES = {
   'madrinha': 'Madrinha',
@@ -29,7 +35,7 @@ export const OCASIOES = {
 export type Ocasiao = keyof typeof OCASIOES;
 
 export const TAMANHOS = ['P', 'M', 'G', 'GG', 'Plus Size'] as const;
-export type Tamanho = typeof TAMANHOS[number];
+export type Tamanho = (typeof TAMANHOS)[number];
 
 export const MODELAGENS = {
   'sereia': 'Sereia',
@@ -55,12 +61,20 @@ export type Vestido = {
   premium?: boolean;
 };
 
-export const vestidos: Vestido[] = [
+type SyncedCatalogPayload = {
+  source?: string;
+  syncedAt?: string | null;
+  vestidos?: Vestido[];
+  extraCores?: Record<string, CorInfo>;
+};
+
+const LOCAL_VESTIDOS: Vestido[] = [
   {
     id: 'ref-001-azul-royal-princesa',
     codigo: 'REF-001',
     nome: 'Azul Royal Princesa',
-    descricao: 'Vestido longo azul royal em cetim, modelagem princesa com saia volumosa. Corselet bordado com aplicações cristalinas delicadas. Formatura com entrada de rainha.',
+    descricao:
+      'Vestido longo azul royal em cetim, modelagem princesa com saia volumosa. Corselet bordado com aplicações cristalinas delicadas. Formatura com entrada de rainha.',
     cor: 'azul-royal',
     ocasioes: ['formatura', 'debutante', 'madrinha'],
     tamanhos: ['P', 'M', 'G'],
@@ -76,7 +90,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-002-serenity-floral',
     codigo: 'REF-002',
     nome: 'Serenity Floral',
-    descricao: 'Azul serenity em jacquard floral com corselet estruturado e laço no ombro, saia em camadas armadas. Caimento dramático, perfeito para formatura ou madrinha de casamento.',
+    descricao:
+      'Azul serenity em jacquard floral com corselet estruturado e laço no ombro, saia em camadas armadas. Caimento dramático, perfeito para formatura ou madrinha de casamento.',
     cor: 'azul-serenity',
     ocasioes: ['madrinha', 'formatura', 'convidada'],
     tamanhos: ['P', 'M', 'G'],
@@ -93,7 +108,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-003-noir-fluido',
     codigo: 'REF-003',
     nome: 'Noir Fluido',
-    descricao: 'Preto clássico em tecido fluido, caimento solto e elegante. A escolha segura da mãe dos noivos ou convidada formal.',
+    descricao:
+      'Preto clássico em tecido fluido, caimento solto e elegante. A escolha segura da mãe dos noivos ou convidada formal.',
     cor: 'preto',
     ocasioes: ['mae-dos-noivos', 'convidada', 'formatura'],
     tamanhos: ['P', 'M', 'G', 'GG', 'Plus Size'],
@@ -109,7 +125,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-004-lima-princesa',
     codigo: 'REF-004',
     nome: 'Lima Princesa',
-    descricao: 'Verde lima moderno em modelagem princesa, saia volumosa com tule interno. Formatura com entrada impactante.',
+    descricao:
+      'Verde lima moderno em modelagem princesa, saia volumosa com tule interno. Formatura com entrada impactante.',
     cor: 'verde-lima',
     ocasioes: ['formatura', 'debutante'],
     tamanhos: ['P', 'M', 'G'],
@@ -125,7 +142,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-005-marsala-evase',
     codigo: 'REF-005',
     nome: 'Marsala Evasê',
-    descricao: 'Marsala sofisticado em modelagem evasê, corte imperial que valoriza o busto. Ideal para madrinha em cerimônia diurna ou vespertina.',
+    descricao:
+      'Marsala sofisticado em modelagem evasê, corte imperial que valoriza o busto. Ideal para madrinha em cerimônia diurna ou vespertina.',
     cor: 'marsala',
     ocasioes: ['madrinha', 'mae-dos-noivos'],
     tamanhos: ['M', 'G', 'GG', 'Plus Size'],
@@ -140,7 +158,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-006-champagne-franjas',
     codigo: 'REF-006',
     nome: 'Champagne Franjas',
-    descricao: 'Champagne em tecido bordado com cristais e franjas em camadas. Peça icônica da linha Premium — brilha em cada movimento, exclusividade garantida no evento.',
+    descricao:
+      'Champagne em tecido bordado com cristais e franjas em camadas. Peça icônica da linha Premium — brilha em cada movimento, exclusividade garantida no evento.',
     cor: 'champagne',
     ocasioes: ['madrinha', 'formatura', 'convidada'],
     tamanhos: ['P', 'M', 'G'],
@@ -156,7 +175,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-007-amarelo-princesa',
     codigo: 'REF-007',
     nome: 'Amarelo Princesa',
-    descricao: 'Amarelo radiante em modelagem princesa, saia armada de tule, corselet com detalhes bordados. Debutante sonho.',
+    descricao:
+      'Amarelo radiante em modelagem princesa, saia armada de tule, corselet com detalhes bordados. Debutante sonho.',
     cor: 'amarelo',
     ocasioes: ['debutante', 'formatura'],
     tamanhos: ['P', 'M', 'G'],
@@ -172,7 +192,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-008-terracota-fluido',
     codigo: 'REF-008',
     nome: 'Terracota Fluido',
-    descricao: 'Terracota de outono em tecido fluido, caimento suave, corte reto moderno. Para a mãe dos noivos ou convidada com estilo contemporâneo.',
+    descricao:
+      'Terracota de outono em tecido fluido, caimento suave, corte reto moderno. Para a mãe dos noivos ou convidada com estilo contemporâneo.',
     cor: 'terracota',
     ocasioes: ['mae-dos-noivos', 'convidada'],
     tamanhos: ['M', 'G', 'GG', 'Plus Size'],
@@ -187,7 +208,8 @@ export const vestidos: Vestido[] = [
     id: 'ref-009-coral-evase',
     codigo: 'REF-009',
     nome: 'Coral Evasê',
-    descricao: 'Coral alegre em modelagem evasê leve. Ideal para madrinha de casamento ao ar livre ou convidada em evento vespertino.',
+    descricao:
+      'Coral alegre em modelagem evasê leve. Ideal para madrinha de casamento ao ar livre ou convidada em evento vespertino.',
     cor: 'coral',
     ocasioes: ['madrinha', 'convidada'],
     tamanhos: ['P', 'M', 'G', 'GG'],
@@ -199,6 +221,57 @@ export const vestidos: Vestido[] = [
     ],
   },
 ];
+
+function loadSyncedCatalog(): SyncedCatalogPayload | null {
+  try {
+    const candidates = [
+      path.resolve(process.cwd(), 'src', 'data', 'vestidos.synced.json'),
+      path.join(path.dirname(fileURLToPath(import.meta.url)), 'vestidos.synced.json'),
+    ];
+    const syncedPath = candidates.find((p) => fs.existsSync(p));
+    if (!syncedPath) return null;
+    const raw = fs.readFileSync(syncedPath, 'utf8');
+    const parsed = JSON.parse(raw) as SyncedCatalogPayload;
+    if (!Array.isArray(parsed.vestidos) || parsed.vestidos.length === 0) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+const syncedCatalog = loadSyncedCatalog();
+
+export const ALL_CORES: Record<string, CorInfo> = {
+  ...CORES,
+  ...(syncedCatalog?.extraCores ?? {}),
+};
+
+export function getCorInfo(cor: string): CorInfo {
+  if (ALL_CORES[cor]) return ALL_CORES[cor];
+  const label = cor
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+  return { label: label || 'Cor especial', hex: '#8A6B72' };
+}
+
+const rawVestidos = syncedCatalog?.vestidos ?? LOCAL_VESTIDOS;
+
+// Destaque pieces come first while preserving the original spreadsheet order inside each group.
+export const vestidos: Vestido[] = [
+  ...rawVestidos.filter((v) => v.destaque),
+  ...rawVestidos.filter((v) => !v.destaque),
+];
+
+export const catalogSource = syncedCatalog ? 'sheets' : 'local';
+
+const MAPS_URL =
+  'https://www.google.com/maps/dir/?api=1&destination=R.+Quintino+Bocai%C3%BAva%2C+862%2C+Setor+Campinas%2C+Goi%C3%A2nia+-+GO%2C+74515-050';
+const MAPS_SEARCH_URL =
+  'https://www.google.com/maps/search/?api=1&query=Aluguel+de+Vestidos+Rosa+Charmosa+R.+Quintino+Bocaiuva+862+Setor+Campinas+Goiania';
+
+const configuredReviewUrl = (import.meta.env.PUBLIC_GOOGLE_REVIEW_URL ?? '').trim();
 
 export const CONTATO = {
   nome: 'Rosa Charmosa',
@@ -220,14 +293,19 @@ export const CONTATO = {
     sabado: 'Sáb · 08h às 13h',
     domingo: 'Dom · Fechado',
   },
-  mapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=R.+Quintino+Bocai%C3%BAva%2C+862%2C+Setor+Campinas%2C+Goi%C3%A2nia+-+GO%2C+74515-050',
-  mapsEmbedUrl: 'https://www.google.com/maps?q=R.+Quintino+Bocai%C3%BAva%2C+862%2C+Setor+Campinas%2C+Goi%C3%A2nia+-+GO%2C+74515-050&output=embed',
+  mapsUrl: MAPS_URL,
+  mapsEmbedUrl:
+    'https://www.google.com/maps?q=R.+Quintino+Bocai%C3%BAva%2C+862%2C+Setor+Campinas%2C+Goi%C3%A2nia+-+GO%2C+74515-050&output=embed',
+  googleReviewUrl: configuredReviewUrl || MAPS_SEARCH_URL,
+  hasDirectReviewUrl: Boolean(configuredReviewUrl),
 } as const;
 
-export function whatsappLinkFor(vestido?: Vestido): string {
+export function whatsappLinkFor(vestido?: Vestido, customMessage?: string): string {
   const base = `https://wa.me/${CONTATO.whatsapp}`;
-  const text = vestido
-    ? `Oi, Rosa Charmosa! Vim pelo site, quero agendar uma prova do vestido ${vestido.codigo} — ${vestido.nome}.`
-    : `Oi, Rosa Charmosa! Vim pelo site, quero agendar uma prova.`;
+  const text = customMessage
+    ? customMessage
+    : vestido
+      ? `Oi, Rosa Charmosa! Vim pelo site, quero agendar uma prova do vestido ${vestido.codigo} — ${vestido.nome}.`
+      : `Oi, Rosa Charmosa! Vim pelo site, quero agendar uma prova.`;
   return `${base}?text=${encodeURIComponent(text)}`;
 }
